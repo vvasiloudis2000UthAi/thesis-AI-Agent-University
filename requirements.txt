@@ -6,3 +6,7 @@ chromadb
 pypdf
 streamlit
 python-dotenv
+pandas
+sqlalchemy
+pyodbc
+faiss-cpu
