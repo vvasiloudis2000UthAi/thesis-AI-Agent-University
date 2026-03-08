@@ -11,6 +11,12 @@ from langchain_text_splitters import CharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.tools.retriever import create_retriever_tool
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_community.chat_message_histories import ChatMessageHistory
+from langchain_core.runnables.history import RunnableWithMessageHistory
+
+chat_history = ChatMessageHistory()
+store = {}
 
 def setup_database_tool():
 
@@ -62,16 +68,42 @@ def get_retrieve_tools():
         "Χρησιμοποίησε αυτό για ερωτήσεις σχετικά με την πολιτική επιστροφών, εγγυήσεις, μεταφορικά ή ειδικές ρήτρες της iStrong S.A."
     )
 
+def get_system_prompt():
+
+    prompt_path = Path(__file__).parent.parent / "data" / "system_prompt.txt"
+    with open(prompt_path, "r", encoding="UTF-8") as f:
+        return f.read()
+    
+def get_session_history(session_id: str):
+    if session_id not in store:
+        store[session_id] = ChatMessageHistory()
+    return store[session_id]
+
+
 def get_ai_agent():
     
     db = setup_database_tool()
 
     rag_tools = [get_retrieve_tools()]
 
+    system_instruction = get_system_prompt()
+    prompt = ChatPromptTemplate.from_messages([
+        ("system", system_instruction),
+        ("human", "{input}"),
+        ("placeholder", "{agent_scratchpad}"),
+    ])
+
     llm = ChatOpenAI(
         api_key = os.getenv("OPENAI_API_KEY"),
         model = os.getenv("OPENAI_DEPLOYMENT_NAME"),
-        temperature = 0
+        temperature = 0.7
     )
 
-    return create_sql_agent(llm=llm, db=db, extra_tools=rag_tools, agent_type="openai-tools", verbose=True)
+    agent_executor = create_sql_agent(
+        llm=llm, db=db, 
+        extra_tools=rag_tools, 
+        agent_type="openai-tools", 
+        prompt=prompt, verbose=True
+    )
+
+    return RunnableWithMessageHistory(agent_executor, get_session_history, input_messages_key="input", history_messages_key="chat_history")
