@@ -11,7 +11,7 @@ from langchain_text_splitters import CharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.tools.retriever import create_retriever_tool
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_community.chat_message_histories import ChatMessageHistory
 from langchain_core.runnables.history import RunnableWithMessageHistory
 
@@ -89,6 +89,7 @@ def get_ai_agent():
     system_instruction = get_system_prompt()
     prompt = ChatPromptTemplate.from_messages([
         ("system", system_instruction),
+        MessagesPlaceholder(variable_name="chat_history"),
         ("human", "{input}"),
         ("placeholder", "{agent_scratchpad}"),
     ])
@@ -96,7 +97,7 @@ def get_ai_agent():
     llm = ChatOpenAI(
         api_key = os.getenv("OPENAI_API_KEY"),
         model = os.getenv("OPENAI_DEPLOYMENT_NAME"),
-        temperature = 0.7
+        temperature = 0.1
     )
 
     agent_executor = create_sql_agent(
