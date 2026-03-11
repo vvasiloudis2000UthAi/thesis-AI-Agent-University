@@ -10,3 +10,5 @@ pandas
 sqlalchemy
 pyodbc
 faiss-cpu
+langchain-huggingface
+huggingface_hub

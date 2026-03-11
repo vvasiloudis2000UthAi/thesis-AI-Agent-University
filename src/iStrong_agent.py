@@ -14,6 +14,7 @@ from langchain_core.tools.retriever import create_retriever_tool
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_community.chat_message_histories import ChatMessageHistory
 from langchain_core.runnables.history import RunnableWithMessageHistory
+from langchain_huggingface import HuggingFaceEndpoint, ChatHuggingFace
 
 chat_history = ChatMessageHistory()
 store = {}
@@ -80,13 +81,12 @@ def get_session_history(session_id: str):
     return store[session_id]
 
 
-def get_ai_agent():
+def get_ai_agent(model_choice="OpenAI"):
     
     db = setup_database_tool()
-
     rag_tools = [get_retrieve_tools()]
-
     system_instruction = get_system_prompt()
+
     prompt = ChatPromptTemplate.from_messages([
         ("system", system_instruction),
         MessagesPlaceholder(variable_name="chat_history"),
@@ -94,17 +94,40 @@ def get_ai_agent():
         ("placeholder", "{agent_scratchpad}"),
     ])
 
-    llm = ChatOpenAI(
+    if model_choice == "Mistral":
+        repo_id = "mistralai/Mistral-7B-Instruct-v0.3"
+        agent_type = "tool-calling-agent"
+    elif model_choice == "Llama":
+        repo_id = "meta-llama/Meta-Llama-3-8B-Instruct"
+        agent_type = "tool-calling-agent"
+    else:
+        llm = ChatOpenAI(
         api_key = os.getenv("OPENAI_API_KEY"),
         model = os.getenv("OPENAI_DEPLOYMENT_NAME"),
         temperature = 0.1
+        )
+
+        return build_runnable_agent(llm, db, rag_tools, prompt, "openai-tools")
+    
+    llm_engine = HuggingFaceEndpoint(
+        repo_id=repo_id,
+        task="text-generation",
+        max_new_tokens=512,
+        huggingfacehub_api_token=os.getenv("HUGGINGFACEHUB_API_TOKEN"),
+        temperature=0.1
     )
+
+    llm = ChatHuggingFace(llm=llm_engine)
+    return build_runnable_agent(llm, db, rag_tools, prompt, agent_type)
+
+def build_runnable_agent(llm, db, rag_tools, prompt, agent_type):
 
     agent_executor = create_sql_agent(
         llm=llm, db=db, 
         extra_tools=rag_tools, 
-        agent_type="openai-tools", 
-        prompt=prompt, verbose=True
+        agent_type=agent_type, 
+        prompt=prompt,
+        verbose=True
     )
 
     return RunnableWithMessageHistory(agent_executor, get_session_history, input_messages_key="input", history_messages_key="chat_history")

@@ -1,9 +1,31 @@
 import uuid
 from iStrong_agent import get_ai_agent
 
+
+def select_llm_model():
+
+    print("\n" + "#"*10)
+    print("LLM Models")
+    print("1. OpenAI (GPT-4o-mini)")
+    print("2. Mistral (7B-v0.3)")
+    print("3. Llama 3 (8B)")
+    print("\n" + "#"*10)
+
+    choice = input("Chose the llm model (1-3) [Default 1]:")
+
+    mapping = {
+        "1": "OpenAI",
+        "2": "Mistral",
+        "3": "Llama"
+    }
+
+    return mapping.get(choice, "OpenAI")
+
 def main():
 
     print("Start iStrong Agent")
+
+    select_llm_model = select_llm_model()
     istrong_agent = get_ai_agent()
     session_id = str(uuid.uuid4())
 
