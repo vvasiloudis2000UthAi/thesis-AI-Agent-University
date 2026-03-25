@@ -12,3 +12,4 @@ pyodbc
 faiss-cpu
 langchain-huggingface
 huggingface_hub
+langchain-community

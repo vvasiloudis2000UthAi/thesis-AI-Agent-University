@@ -1,49 +1,41 @@
 import uuid
+import time
+import csv
+from langchain_community.callbacks import get_openai_callback
 from iStrong_agent import get_ai_agent
 
-
-def select_llm_model():
-
-    print("\n" + "#"*10)
-    print("LLM Models")
-    print("1. OpenAI (GPT-4o-mini)")
-    print("2. Mistral (7B-v0.3)")
-    print("3. Llama 3 (8B)")
-    print("\n" + "#"*10)
-
-    choice = input("Chose the llm model (1-3) [Default 1]:")
-
-    mapping = {
-        "1": "OpenAI",
-        "2": "Mistral",
-        "3": "Llama"
-    }
-
-    return mapping.get(choice, "OpenAI")
-
 def main():
+    print("--- Start iStrong Agent (OpenAI Version) ---")
 
-    print("Start iStrong Agent")
-
-    select_llm_model = select_llm_model()
     istrong_agent = get_ai_agent()
     session_id = str(uuid.uuid4())
 
-    print("\n" + "#"*10)
-    print("Γειά! Είμαι ο iStrong Agent.Πως μπορώ να βοηθήσω;")
-    print("\n" + "#"*10)
+    print("\nΓειά! Είμαι ο iStrong Agent. Πώς μπορώ να βοηθήσω;")
 
     while True:
-        question = input("Εσύ:")
+        question = input("\nΕσύ: ")
         if question.lower() in ['exit', 'quit']:
             break
-        elif question.strip():
-
+        
+        if question.strip():
             try:
-                response = istrong_agent.invoke({"input": question}, config={"configurable": {"session_id": session_id}})
-                print(f"\n iStrong Agent: {response['output']}\n")
-            except Exception as e:
-                print(f"\n Error: {e}\n")
+                start_time = time.time()
+                with get_openai_callback() as cb:
+                    response = istrong_agent.invoke(
+                        {"input": question},
+                        config={"configurable": {"session_id": session_id}}
+                    )
+                end_time = time.time()
+                latency = round(end_time - start_time, 2)
 
+                with open('agent_metrics.csv', mode='a', newline='', encoding='utf-8') as f:
+                    writer = csv.writer(f)
+                    writer.writerow([question[:30], latency, cb.total_tokens, cb.total_cost])
+                
+                print(f"\n iStrong Agent: {response['output']}")
+                print(f"-- [Metrics] Time: {latency}s | Tokens: {cd.total_tokens} ---")
+            except Exception as e:
+                print(f"\nΣφάλμα: {e}\n")
+        
 if __name__ == "__main__":
     main()
