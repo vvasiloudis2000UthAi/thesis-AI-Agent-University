@@ -43,7 +43,7 @@ def setup_database_tool():
     )
 
     db_uri = f"mssql+pyodbc:///?odbc_connect={parameters}"
-    return SQLDatabase.from_uri(db_uri)
+    return SQLDatabase.from_uri(db_uri, sample_rows_in_table_info=3)
 
 def get_retrieve_tools():
     pdf_files = glob.glob(str(Path(__file__).parent.parent / "data" / "*.pdf"))
@@ -86,7 +86,7 @@ def get_ai_agent():
     )
 
     prompt = ChatPromptTemplate.from_messages([
-        ("system", system_instruction),
+        ("system", "{system_custom_instructions}"), 
         MessagesPlaceholder(variable_name="chat_history"),
         ("human", "{input}"),
         ("placeholder", "{agent_scratchpad}")
@@ -97,8 +97,9 @@ def get_ai_agent():
         db=db, 
         extra_tools=[rag_tool], 
         agent_type="openai-tools", 
-        prompt=prompt,
-        verbose=True
+        prompt=prompt.partial(system_custom_instructions=system_instruction),
+        verbose=True,
+        handle_parsing_errors=True
     )
 
     return RunnableWithMessageHistory(

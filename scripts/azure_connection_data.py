@@ -1,19 +1,30 @@
 import pandas as pd
 import urllib
 import pyodbc
+import os
 from sqlalchemy import create_engine
+from dotenv import load_dotenv
+from pathlib import Path
 
 def azure_upload_csv():
 
+    # Load environment variables from .env file at the project root
+    env_path = Path(__file__).parent.parent / '.env'
+    load_dotenv(dotenv_path=env_path)
+
     # Connection with Database Microsoft Azure
-    server = "istrong-thesis-server-2026.database.windows.net"
-    database = "istrong-db"
-    username = "istrongadmin"
-    password = "admin2026@@@"
+    server = os.getenv("AZURE_SERVER")
+    database = os.getenv("AZURE_DATABASE")
+    username = os.getenv("AZURE_USERNAME")
+    password = os.getenv("AZURE_PASSWORD")
+
+    if not all([server, database, username, password]):
+        print("ΣΦΑΛΜΑ: Δεν έχουν οριστεί όλες οι απαραίτητες μεταβλητές περιβάλλοντος στο αρχείο .env (AZURE_SERVER, AZURE_DATABASE, etc.).")
+        return
 
     # Load the Dataset
-    dataset = r'E:\Thesis\thesis-AI-Agent-University\data\Final_Dataset_iStrong.csv'
-
+    dataset_path = Path(__file__).parent.parent / "data" / "Final_Dataset_iStrong.csv"
+    dataset = str(dataset_path)
     print("Διαβάζω το CSV αρχείο...")
     df = pd.read_csv(dataset)
 
@@ -37,7 +48,7 @@ def azure_upload_csv():
         f'Pwd={password};'
         f'Encrypt=yes;'
         f'TrustServerCertificate=yes;'
-        f'Connection Timeout=30;'
+        f'Connection Timeout=60;'
     )
     
     engine = create_engine(f"mssql+pyodbc:///?odbc_connect={params}")
