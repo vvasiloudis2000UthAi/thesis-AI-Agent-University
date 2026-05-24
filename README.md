@@ -93,29 +93,29 @@ The operational boundaries of the agent are defined inside data/system_prompt.tx
 
 Follow these configuration steps to spin up the full-stack environment on your local development workstation.
 
-## 1. Clone & Initialize Virtual Environment
+1. Clone & Initialize Virtual Environment**
 
 Open your terminal window inside the target deployment repository directory and execute:
 
-# Navigate to your project folder
+Navigate to your project folder
 cd istrong-ai-agent-thesis
 
-# Spin up an isolated Python virtual environment context
+Spin up an isolated Python virtual environment context
 python -m venv venv
 
-# Activate the isolated virtual environment context
-# On macOS/Linux:
+Activate the isolated virtual environment context
+On macOS/Linux:
 source venv/bin/activate
-# On Windows PowerShell:
+On Windows PowerShell:
 .\venv\Scripts\Activate.ps1
 
-## 2. Install Project Dependencies
+2. Install Project Dependencies
 
 Install all structural project package dependencies pinned inside the manifest file:
 pip install --upgrade pip
 pip install -r requirements.txt
 
-## 3. Provision Environment Variables (.env)
+3. Provision Environment Variables (.env)
 
 Generate your structural local configuration environment by duplicating the tracking template:
 cp .env.example .env
@@ -132,7 +132,7 @@ AZURE_PASSWORD=your_secure_azure_password
 OPENAI_API_KEY=sk-proj-yourActualSecretOpenAiDeveloperApiKeyHere...
 OPENAI_DEPLOYMENT_NAME=gpt-4o-mini
 
-## 4. Execute Cloud Database Migration
+4. Execute Cloud Database Migration
 
 Before starting the interface panel, migrate your offline comma-separated structural data array dataset into the live cloud relational Azure container by executing:
 
@@ -140,7 +140,7 @@ python src/azure_connection_data.py
 
 Verification check: A confirmation string stating CSV data migrated successfully to Azure SQL database! will print to the terminal console.
 
-## 5. Running the Application via Streamlit
+5. Running the Application via Streamlit
 
 Launch the full conversational interface dashboard pipeline using the Streamlit execution engine command wrapper:
 streamlit run src/gui.py
@@ -151,21 +151,21 @@ This automatically boots a local network port worker interface server instance (
 
 Every operational interaction handled by the application interface triggers an autonomous metric capture sequence monitored via LangChain's native callback counters (get_openai_callback()). These records are compiled locally inside data/agent_metrics.csv to establish continuous performance auditing across three critical vectors:
 
-## 1. Execution Latency Curves
+1. Execution Latency Curves
 * **Guardrail & Immediate Declines:** Standard inquiries regarding non-corporate topics (e.g., casual conversation, weather queries) trigger execution short-circuit pathways, resolving instantly in ~1.5 to 3.0 seconds.
 * **Multi-Hop Hybrid Operations:** Complex semantic operations requiring sequential Azure SQL queries, table reflections, and high-density vector document indexing (RAG) complete their full cognitive cycles in ~8.0 to 15.0 seconds.
 
-## 2. Token Allocation Profiles
+2. Token Allocation Profiles
 * Context windows are heavily governed by the detailed constraints of the master system prompt (~1,500 system tokens baseline overhead).
 * Standard interactions maintain a low footprint of ~2,000 tokens.
 * Complex recursive hybrid prompts containing extracted SQL row context plus multiple vector chunks retrieved from the PDF manual scale up to ~15,000 to 17,000 tokens per completion sequence.
 
-## 3. Cost Accounting Telemetry
+3. Cost Accounting Telemetry
 Using the gpt-4o-mini API endpoint yields exceptional commercial sustainability:
 * Simple conversational turns baseline at a negligible cost of $0.0002.
 * Maximum resource-heavy iterations involving multi-page text matching and extensive token processing peak out at approximately $0.0018 per fully resolved response sequence.
 
-## Dynamic Analytical Dashboards
+**Dynamic Analytical Dashboards**
 The user interface automatically processes the accumulated data from data/agent_metrics.csv through a Matplotlib backend engine. Each conversational interaction dynamically redraws and updates two custom charts on the sidebar:
 * **Latency Trend Tracking (latency_plot.png):** Chronologically monitors processing times across interactions to detect any infrastructure bottlenecks.
 * **Token Distribution Metrics (tokens_plot.png):** Visually breaks down prompt token overhead against response token growth, providing complete data visibility over token usage.
