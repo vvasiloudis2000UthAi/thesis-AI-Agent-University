@@ -51,6 +51,8 @@ The system utilizes a **Hybrid Reasoning Engine** to dynamically interleave ling
     |     (orders Relational DB)      |                 |    (Policy_Manual_GR/.pdf)      |
     +---------------------------------+                 +---------------------------------+
 
+'''
+
 ## 🛠️ Detailed Ecosystem & Tech Stack Analysis
 
 The implementation utilizes a highly specialized array of open-source frameworks, database connectors, and cloud APIs:
